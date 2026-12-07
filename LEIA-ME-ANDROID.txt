@@ -1,0 +1,39 @@
+TECHFLOW — Tecnologia em movimento.
+PACOTE WEB + PREPARAÇÃO PARA APK EM TELA CHEIA
+
+IMPORTANTE SOBRE A BARRA DE ENDEREÇO
+O manifest.json usa display: standalone, mas isso sozinho NÃO garante que um APK
+mostre o TECHFLOW sem a interface do navegador.
+
+OBJETIVO DA VERSÃO ANDROID
+O APK final deve abrir o TECHFLOW em Trusted Web Activity (TWA) ou em uma
+WebView nativa configurada para tela cheia. Não use um atalho do Chrome nem
+um simples invólucro que abra uma aba personalizada do navegador.
+
+ETAPAS OBRIGATÓRIAS
+1. Publique todos os arquivos deste pacote no Cloudflare Pages, mantendo os caminhos.
+2. Teste o endereço HTTPS e confirme que manifest.json e sw.js estão acessíveis.
+3. No PWABuilder, gere um pacote Android escolhendo o modo Trusted Web Activity
+   (TWA), se disponível para o projeto. Não escolha apenas atalho/atalho de navegador.
+4. Defina o identificador do aplicativo Android (package ID) e finalize a assinatura
+   do APK/AAB. Guarde o certificado SHA-256 da chave que assina a versão final.
+5. Publique no domínio do Cloudflare o arquivo:
+   /.well-known/assetlinks.json
+   Esse arquivo deve conter o package ID e o SHA-256 do certificado FINAL do APK.
+   Ele não pode ser preenchido corretamente antes de conhecer esses dois dados.
+6. Se o APK for assinado novamente no APK Singer Pro, o certificado pode mudar.
+   Nesse caso, atualize assetlinks.json com o SHA-256 da assinatura usada no APK
+   que será distribuído.
+7. Instale o APK final em um celular de teste. Confirme que abre sem barra de URL,
+   botão X, compartilhar ou menu do navegador. Só depois distribua para outras pessoas.
+
+SOBRE O APK SINGER PRO
+Um assinador de APK apenas assina um APK existente; assinar, por si só, não remove
+a barra do navegador. Se o Singer Pro também oferecer criação de app WebView/TWA,
+use essa opção com abertura em tela cheia e sem barra de navegação do navegador.
+
+DADOS E BACKUP
+Os dados atuais continuam no armazenamento local do navegador (localStorage).
+O backup automático em nuvem ainda precisa ser implementado e testado separadamente.
+Não apague os dados da versão antiga nem desinstale-a antes de exportar e conferir
+um backup.

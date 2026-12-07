@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.vitoriatiamo10.flat_lake_5247.twa",
+      "sha256_cert_fingerprints": [
+        "8D:F4:25:B6:7B:4F:A3:CE:60:BF:A1:3F:EE:51:32:E3:6A:50:08:8F:D0:14:D4:AB:31:D1:56:9E:60:05:B2:BE"
+      ]
+    }
+  }
+]

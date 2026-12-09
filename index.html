@@ -348,10 +348,13 @@ function mpsLedger(){
  const profitIn=Math.min(totalProfit,Math.max(0,received-costTotal));
  // Somente retiradas explicitamente registradas alteram os saldos.
  const cashOut=I.filter(x=>x.k=='rt'&&(!x.tp||x.tp=='caixa')).reduce((a,x)=>a+(x.v||0),0);
+ const otherCashPurchases=I.filter(x=>x.k=='cp').reduce((a,x)=>a+(x.v||0),0);
+ const stockCashPurchases=(D.stockMoves||[]).filter(m=>m.type=='in'&&m.cash).reduce((a,m)=>a+(m.total||0),0);
  const profitOut=I.filter(x=>x.k=='rt'&&x.tp=='lucro').reduce((a,x)=>a+(x.v||0),0);
- const caixa=costIn-cashOut, lucro=profitIn-profitOut;
+ // Compras e retiradas saem do caixa; custos das OS são recompostos pelos recebimentos.
+ const caixa=costIn-cashOut-otherCashPurchases-stockCashPurchases, lucro=profitIn-profitOut;
  const profitProjected=Math.max(0,totalProfit-profitIn);
- return {I,OS,received,charged,costTotal,totalProfit,costIn,profitIn,profitProjected,cashOut,profitOut,caixa,lucro,total:caixa+lucro,outs:I.filter(x=>x.k=='rt')};
+ return {I,OS,received,charged,costTotal,totalProfit,costIn,profitIn,profitProjected,cashOut,otherCashPurchases,stockCashPurchases,profitOut,caixa,lucro,total:caixa+lucro,outs:I.filter(x=>x.k=='rt')};
 }
 function finInRange(x){
  const dt=x.dt||'';

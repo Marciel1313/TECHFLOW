@@ -348,10 +348,13 @@ function mpsLedger(){
  const profitIn=Math.min(totalProfit,Math.max(0,received-costTotal));
  // Somente retiradas explicitamente registradas alteram os saldos.
  const cashOut=I.filter(x=>x.k=='rt'&&(!x.tp||x.tp=='caixa')).reduce((a,x)=>a+(x.v||0),0);
+ const otherCashPurchases=I.filter(x=>x.k=='cp').reduce((a,x)=>a+(x.v||0),0);
+ const stockCashPurchases=(D.stockMoves||[]).filter(m=>m.type=='in'&&m.cash).reduce((a,m)=>a+(m.total||0),0);
  const profitOut=I.filter(x=>x.k=='rt'&&x.tp=='lucro').reduce((a,x)=>a+(x.v||0),0);
- const caixa=costIn-cashOut, lucro=profitIn-profitOut;
+ // Compras e retiradas saem do caixa; custos das OS são recompostos pelos recebimentos.
+ const caixa=costIn-cashOut-otherCashPurchases-stockCashPurchases, lucro=profitIn-profitOut;
  const profitProjected=Math.max(0,totalProfit-profitIn);
- return {I,OS,received,charged,costTotal,totalProfit,costIn,profitIn,profitProjected,cashOut,profitOut,caixa,lucro,total:caixa+lucro,outs:I.filter(x=>x.k=='rt')};
+ return {I,OS,received,charged,costTotal,totalProfit,costIn,profitIn,profitProjected,cashOut,otherCashPurchases,stockCashPurchases,profitOut,caixa,lucro,total:caixa+lucro,outs:I.filter(x=>x.k=='rt')};
 }
 function finInRange(x){
  const dt=x.dt||'';
@@ -518,7 +521,7 @@ const calc=sIn+recP+rec-sG-cpg-inv-pec;
 ok(eq(calc,t.sobra),`${S?'Lucro':'Sobra'}: conta feita à parte ${brl(calc)} • app ${brl(t.sobra)}`);
 ok(eq(t.e-t.s,t.sobra),`Entrada ${brl(t.e)} − saída ${brl(t.s)} = ${brl(t.e-t.s)}`);
 if(S){ok(eq(cob,rec+fal),`Cobrado ${brl(cob)} = recebido ${brl(rec)} + falta ${brl(fal)}`);ok(eq(cob-pec,t.ol),`Lucro das fichas ${brl(cob-pec)} (cobrado − peças)`);
-let cx=0;D.items.filter(wI).forEach(x=>{if(x.k=='os'){if(x.st!='or'&&x.st!='rc')cx+=recv(x)-((x.pk===0)?0:cashCostOS(x))}else if(x.k=='in'&&x.dt<=today)cx+=x.v;else if(x.k=='gasto'&&x.dt<=today)cx-=x.v;else if(x.k=='bill'&&x.paid)cx-=x.v;else if(x.k=='rec'&&x.paid)cx+=x.v;else if(x.k=='inv'&&x.dt<=today)cx-=x.v});
+let cx=0;D.items.filter(wI).forEach(x=>{if(x.k=='os'){if(x.st!='or'&&x.st!='rc')cx+=recv(x)-((x.pk===0)?0:cashCostOS(x))}else if(x.k=='in'&&x.dt<=today)cx+=x.v;else if(x.k=='gasto'&&x.dt<=today)cx-=x.v;else if(x.k=='bill'&&x.paid)cx-=x.v;else if(x.k=='rec'&&x.paid)cx+=x.v;else if(x.k=='cp')cx-=x.v;else if(x.k=='inv'&&x.dt<=today)cx-=x.v});
 cx-=(D.stockMoves||[]).filter(m=>m.type=='in'&&m.cash&&m.date<=today).reduce((a,m)=>a+(m.total||0),0);ok(eq(cx,caixa()),`Caixa: conta à parte ${brl(cx)} • app ${brl(caixa())}`);
 O.forEach(x=>{const n=nxtP(x),due=n?n.dt:(x.pd||x.dt);if(recv(x)>x.v+0.015)P.push(`${x.d}: recebeu ${brl(recv(x))}, mais que o cobrado ${brl(x.v)}`);if((x.ck||0)>x.v)P.push(`${x.d}: a peça (${brl(x.ck)}) é maior que o valor cobrado, dá prejuízo`);if(x.st=='en'&&pend(x)>0.015)P.push(`${x.d}: já entregue, mas falta receber ${brl(pend(x))}`);if(pend(x)>0.015&&due<today)P.push(`${x.d}: pagamento atrasado desde ${dl(due)} (falta ${brl(pend(x))})`)})}
 else{ok(eq(cpg+apg,sum(L.filter(x=>x.k=='bill'))),`Contas: pagas ${brl(cpg)} + a pagar ${brl(apg)}`);L.filter(x=>x.k=='bill'&&!x.paid&&x.dt<today).forEach(x=>P.push(`${x.d}: conta vencida em ${dl(x.dt)} (${brl(x.v)})`))}
